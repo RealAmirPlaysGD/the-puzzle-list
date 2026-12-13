@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>Mystery Files — Puzzle Lab</title>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">✦</div> Puzzle Lab</div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav>
+    <a class="nav-link" href="index.html">⌂ Home</a>
+    <a class="nav-link" href="puzzles.html">▦ All puzzles</a>
+    <a class="nav-link" href="daily.html">◷ Daily challenge</a>
+    <a class="nav-link" href="difficulty.html">⚙ Difficulty</a>
+  </nav>
+  <div class="nav-label">CATEGORIES</div>
+  <nav>
+    <a class="nav-link" href="logic.html">◇ Logic</a>
+    <a class="nav-link" href="math.html">∑ Math</a>
+    <a class="nav-link" href="word.html">Aa Word</a>
+    <a class="nav-link active" href="mystery.html">⌕ Mystery</a>
+    <a class="nav-link" href="visual.html">◈ Pattern Lab</a>
+    <a class="nav-link" href="secret.html">▣ Classified</a>
+  </nav>
+</aside>
+<main>
+  <div class="topbar"><div><small>CATEGORY / INVESTIGATION</small><h2 style="margin:5px 0">Mystery files</h2></div><div class="score-pill">✦ <span data-score>0</span> points</div></div>
+  <div class="page-heading"><div class="eyebrow">MYSTERY FILE · 10 BASE POINTS</div><h1>Investigate the clues.</h1><p>Every mystery has an answer. Look carefully before making your decision.</p></div>
+  <div class="puzzle-panel" id="puzzlePanel"></div>
+  <footer>PUZZLE LAB · Mystery files</footer>
+</main>
+</div>
+<script src="script.js"></script>
+<script>document.addEventListener("DOMContentLoaded", () => startPuzzle("mystery"));</script>
+</body>
+</html>
