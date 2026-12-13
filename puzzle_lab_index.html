@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b12">
+<title>Puzzle Lab — Challenge Your Mind</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#0b0b12;--panel:#12121d;--panel2:#181827;--line:#29283b;--muted:#9998ad;--text:#f4f2ff;--purple:#9278ff;--purple2:#b3a2ff;--cyan:#6de4e0;--good:#70e0a1;--danger:#ff718b;--shadow:0 18px 55px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30205a55,transparent 35%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:27px 18px;border-right:1px solid var(--line);background:#0d0d16dd;backdrop-filter:blur(16px);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 35px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#aa94ff,#6950db);display:grid;place-items:center;font-size:21px;box-shadow:0 7px 25px #8066ff55}.brand-name{font:700 18px 'Space Grotesk';letter-spacing:-.5px}.brand-name span{color:var(--purple2)}
+.nav-label{color:#69687c;font-size:10px;font-weight:800;letter-spacing:1.8px;padding:0 12px 10px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#aaa8bd;text-align:left;padding:12px;border-radius:10px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:13px;transition:.2s}.nav button:hover,.nav button.active{background:#8c75ff19;color:#c6baff}.nav button.active{box-shadow:inset 3px 0 var(--purple)}.nav .ico{width:19px;text-align:center;font-size:16px}.side-bottom{margin-top:auto}.streak-box{padding:15px;background:linear-gradient(140deg,#24203c,#171625);border:1px solid #37304f;border-radius:14px}.streak-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700}.streak-box p{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+main{min-width:0;padding:28px clamp(20px,4vw,58px) 55px;max-width:1500px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px}.crumb{color:var(--muted);font-size:12px}.crumb b{color:#eee}.top-actions{display:flex;align-items:center;gap:10px}.score-pill,.profile{border:1px solid var(--line);background:var(--panel);border-radius:30px;padding:9px 13px;font-size:12px;font-weight:700}.profile{border-radius:12px;color:var(--purple2)}
+.hero{position:relative;overflow:hidden;border:1px solid #403568;border-radius:23px;padding:clamp(26px,5vw,53px);background:linear-gradient(110deg,#211a3d 0%,#17152b 52%,#12121e 100%);box-shadow:var(--shadow);margin-bottom:28px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}.hero:before{width:320px;height:320px;right:8%;top:-190px;border:1px solid #a28bff35;box-shadow:0 0 0 30px #a28bff08,0 0 0 65px #a28bff06}.hero:after{width:190px;height:190px;right:16%;bottom:-150px;background:#8d70ff22;filter:blur(25px)}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;color:#c1b3ff;background:#a18aff18;border:1px solid #8c76ff44;border-radius:30px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}.dot{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+.hero h1{font:700 clamp(34px,5vw,58px)/1.04 'Space Grotesk';letter-spacing:-2px;max-width:650px;margin:21px 0 13px}.hero h1 span{color:var(--purple2)}.hero p{color:#b1aec5;max-width:520px;line-height:1.7;font-size:14px;margin:0 0 25px}.btn{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(120deg,#a28aff,#765be8);color:white;font-size:12px;font-weight:800;box-shadow:0 8px 24px #8066ff35;transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn.secondary{background:#ffffff0b;border:1px solid #ffffff20;box-shadow:none;color:#e5e1ff}.hero-art{position:absolute;right:9%;top:50%;transform:translateY(-50%);font-size:clamp(90px,15vw,170px);opacity:.17;filter:drop-shadow(0 0 30px #a18aff);user-select:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:35px}.stat{background:#11111b;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:13px}.stat-icon{width:38px;height:38px;border-radius:11px;background:#8f78ff19;display:grid;place-items:center;font-size:17px}.stat strong{display:block;font:700 20px 'Space Grotesk'}.stat small{color:var(--muted);font-size:10px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:35px 0 16px}.section-head h2{font:700 21px 'Space Grotesk';margin:0 0 5px;letter-spacing:-.5px}.section-head p{margin:0;color:var(--muted);font-size:12px}.view-all{border:0;background:none;color:var(--purple2);font-size:12px;font-weight:700}
+.daily{display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:23px 25px;background:linear-gradient(105deg,#182a32,#171c2a 60%,#211b37);border:1px solid #31505a;border-radius:17px}.daily .eyebrow{color:#8ce7df;background:#6de4e012;border-color:#6de4e033}.daily h3{font:700 20px 'Space Grotesk';margin:12px 0 6px}.daily p{font-size:12px;color:#a8b8bd;margin:0 0 15px}.daily-right{text-align:center;min-width:105px}.daily-num{font:700 38px 'Space Grotesk';color:var(--cyan)}.daily-right small{display:block;color:#9aafb2;font-size:10px}
+.search-wrap{position:relative;max-width:280px}.search-wrap input{width:100%;background:#13131e;border:1px solid var(--line);border-radius:10px;padding:10px 13px 10px 35px;color:white;outline:none;font-size:12px}.search-wrap input:focus{border-color:var(--purple)}.search-wrap span{position:absolute;left:12px;top:9px;color:var(--muted)}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.category{position:relative;overflow:hidden;background:linear-gradient(145deg,#191927,#12121b);border:1px solid var(--line);border-radius:16px;padding:20px;min-height:158px;cursor:pointer;transition:.22s}.category:hover{transform:translateY(-4px);border-color:#806cff99;box-shadow:0 12px 35px #0004}.category .cat-icon{width:43px;height:43px;border-radius:13px;background:#8e76ff1c;display:grid;place-items:center;font-size:21px;margin-bottom:15px}.category h3{font:700 15px 'Space Grotesk';margin:0 0 6px}.category p{color:var(--muted);font-size:11px;line-height:1.5;margin:0;max-width:220px}.category .arrow{position:absolute;right:17px;bottom:17px;color:#817a9c;font-size:17px}.category.secret{background:radial-gradient(circle at 85% 15%,#7a4fff28,transparent 42%),linear-gradient(145deg,#211a34,#13121d);border-color:#59418b}.secret .cat-icon{background:#9c70ff22;color:#c8aaff}.secret h3{letter-spacing:3px;color:#c9b7ff}.secret p{color:#aaa0c5}.secret .arrow{color:#c4a8ff}
+.difficulty-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.difficulty{border:1px solid var(--line);border-radius:13px;padding:15px;background:#13131d;text-align:left;color:white;transition:.2s}.difficulty:hover,.difficulty.selected{border-color:var(--purple);background:#8c75ff13}.difficulty .level-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px}.difficulty strong{font-size:12px}.difficulty small{display:block;color:var(--muted);font-size:10px;margin:8px 0 0}
+.footer{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;color:#6f6d80;font-size:11px;display:flex;justify-content:space-between;gap:15px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#242238;border:1px solid #514579;color:white;padding:12px 18px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;background:#05050bd9;backdrop-filter:blur(9px);display:none;place-items:center;padding:18px;z-index:30}.modal-backdrop.open{display:grid}.modal{width:min(520px,100%);background:#151521;border:1px solid #3a3655;border-radius:20px;padding:26px;box-shadow:0 25px 90px #0009;animation:pop .2s ease}@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}.modal-top{display:flex;justify-content:space-between;align-items:center}.modal-top small{color:var(--purple2);font-size:10px;font-weight:800;letter-spacing:1.5px}.close{background:#ffffff0c;border:1px solid var(--line);color:#aaa;border-radius:9px;width:32px;height:32px}.modal h2{font:700 24px 'Space Grotesk';margin:18px 0 8px}.modal .desc{color:var(--muted);font-size:12px;line-height:1.6}.question{background:#1e1d2d;border:1px solid #393550;border-radius:13px;padding:19px;margin:19px 0;font:600 17px/1.5 'Space Grotesk'}.answer-row{display:flex;gap:9px}.answer-row input{min-width:0;flex:1;background:#0e0e17;border:1px solid #3b3851;border-radius:10px;padding:12px;color:white;outline:none}.answer-row input:focus{border-color:var(--purple)}.hint{color:#b7a9e9;font-size:11px;min-height:18px;margin:12px 0}.feedback{font-size:12px;min-height:18px;margin-top:10px}.modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.text-btn{background:none;border:0;color:#b9aaff;font-size:11px;font-weight:700}.hidden{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:76px minmax(0,1fr)}.sidebar{padding:22px 10px;align-items:center}.brand{padding:4px 0 35px}.brand-name,.nav-label,.nav button .nav-text,.streak-box{display:none}.nav{width:100%}.nav button{justify-content:center;padding:13px 5px}.nav .ico{font-size:19px}.side-bottom{display:none}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.layout{display:block}.sidebar{position:fixed;top:auto;bottom:0;width:100%;height:64px;padding:6px 10px;border-right:0;border-top:1px solid var(--line);display:block}.brand,.nav-label,.side-bottom{display:none}.nav{display:flex;justify-content:space-around}.nav button{flex:1;display:grid;justify-items:center;gap:2px;padding:5px 2px;font-size:9px}.nav button .nav-text{display:block;font-size:9px}.nav .ico{font-size:17px}.layout main{padding:20px 16px 95px}.topbar{margin-bottom:20px}.hero{padding:27px 22px}.hero-art{right:3%;opacity:.1}.hero h1{font-size:37px}.hero p{font-size:12px;max-width:90%}.stats{gap:7px}.stat{padding:11px 8px;gap:7px}.stat-icon{width:30px;height:30px;font-size:14px}.stat strong{font-size:16px}.stat small{font-size:9px}.daily{padding:18px;grid-template-columns:1fr auto}.daily-right{min-width:65px}.daily-num{font-size:29px}.category-grid{gap:10px}.category{padding:15px;min-height:150px}.category p{font-size:10px}.difficulty-grid{grid-template-columns:repeat(2,1fr)}.section-head{align-items:start;flex-direction:column}.search-wrap{max-width:none;width:100%}.footer{padding-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">✦</div><div class="brand-name">PUZZLE <span>LAB</span></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-target="home"><span class="ico">⌂</span><span class="nav-text">Home</span></button>
+    <button data-target="puzzles"><span class="ico">▦</span><span class="nav-text">Puzzles</span></button>
+    <button data-target="daily"><span class="ico">◷</span><span class="nav-text">Daily challenge</span></button>
+    <button data-target="difficulty"><span class="ico">♢</span><span class="nav-text">Difficulty</span></button>
+  </nav>
+  <div class="side-bottom">
+    <div class="streak-box"><div class="streak-top"><span>⚡ Your streak</span><span id="sideStreak">0 days</span></div><p>Come back tomorrow to keep your puzzle streak going.</p></div>
+  </div>
+</aside>
+
+<main id="home">
+  <header class="topbar">
+    <div class="crumb">Workspace <span style="color:#555">/</span> <b>Home</b></div>
+    <div class="top-actions"><div class="score-pill">✦ <span id="score">0</span> points</div><div class="profile">PLAYER</div></div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-art">✧</div>
+    <div class="eyebrow"><span class="dot"></span> YOUR BRAIN'S NEXT ADVENTURE</div>
+    <h1>Think sharper.<br><span>See further.</span></h1>
+    <p>Step into a world of clever challenges, hidden patterns and unexpected answers. Your next breakthrough is one puzzle away.</p>
+    <button class="btn" onclick="document.getElementById('puzzles').scrollIntoView({behavior:'smooth'})">Explore puzzles&nbsp; →</button>
+    <button class="btn secondary" style="margin-left:8px" onclick="startPuzzle('daily')">Daily challenge</button>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-icon">🧩</div><div><strong id="solved">0</strong><small>Puzzles solved</small></div></div>
+    <div class="stat"><div class="stat-icon">✦</div><div><strong id="points">0</strong><small>Total points</small></div></div>
+    <div class="stat"><div class="stat-icon">⚡</div><div><strong id="streak">0</strong><small>Day streak</small></div></div>
+  </section>
+
+  <section id="daily">
+    <div class="daily">
+      <div><div class="eyebrow"><span class="dot"></span> DAILY FEATURE</div><h3>The Daily Brain Teaser</h3><p>One fresh challenge. A clean slate. Can you solve today's puzzle?</p><button class="btn" onclick="startPuzzle('daily')">Play today's puzzle&nbsp; →</button></div>
+      <div class="daily-right"><div class="daily-num" id="countdown">24:00</div><small>UNTIL NEXT DAY</small></div>
+    </div>
+  </section>
+
+  <section id="puzzles">
+    <div class="section-head"><div><h2>Explore categories</h2><p>Pick a path and put your thinking skills to work.</p></div><div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Find a puzzle..." aria-label="Search puzzles"></div></div>
+    <div class="category-grid" id="categoryGrid">
+      <article class="category" data-name="logic" onclick="startPuzzle('logic')"><div class="cat-icon">🧠</div><h3>Logic puzzles</h3><p>Follow the clues. Connect the dots. Think it through.</p><span class="arrow">↗</span></article>
+      <article class="category" data-name="math numbers" onclick="startPuzzle('math')"><div class="cat-icon">➗</div><h3>Number puzzles</h3><p>Find patterns, solve sequences and crack the numbers.</p><span class="arrow">↗</span></article>
+      <article class="category" data-name="word letters" onclick="startPuzzle('word')"><div class="cat-icon">🔤</div><h3>Word puzzles</h3><p>Play with letters, language and hidden words.</p><span class="arrow">↗</span></article>
+      <article class="category" data-name="mystery detective" onclick="startPuzzle('mystery')"><div class="cat-icon">🔎</div><h3>Mystery files</h3><p>Inspect the details. Something doesn't add up.</p><span class="arrow">↗</span></article>
+      <article class="category" data-name="visual pattern" onclick="startPuzzle('visual')"><div class="cat-icon">◈</div><h3>Pattern lab</h3><p>Spot the sequence hiding in plain sight.</p><span class="arrow">↗</span></article>
+      <article class="category secret" data-name="???" onclick="startPuzzle('secret')"><div class="cat-icon">???</div><h3>???</h3><p>You weren't supposed to find this. Or were you?</p><span class="arrow">↗</span></article>
+    </div>
+    <p id="noResults" class="hidden" style="color:var(--muted);font-size:12px;padding:20px 0">No categories match that search.</p>
+  </section>
+
+  <section id="difficulty">
+    <div class="section-head"><div><h2>Choose your difficulty</h2><p>Set the challenge level before you begin.</p></div></div>
+    <div class="difficulty-grid">
+      <button class="difficulty selected" data-level="Easy"><strong><i class="level-dot" style="background:#70e0a1"></i>Easy</strong><small>A warm-up for your brain</small></button>
+      <button class="difficulty" data-level="Medium"><strong><i class="level-dot" style="background:#f4cf68"></i>Medium</strong><small>A little more thinking</small></button>
+      <button class="difficulty" data-level="Hard"><strong><i class="level-dot" style="background:#ff9b70"></i>Hard</strong><small>Bring your best ideas</small></button>
+      <button class="difficulty" data-level="Extreme"><strong><i class="level-dot" style="background:#ff718b"></i>Extreme</strong><small>Not for the faint-hearted</small></button>
+    </div>
+  </section>
+
+  <footer><span>© 2026 Puzzle Lab</span><span>Made for curious minds.</span></footer>
+</main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-top"><small id="modalTag">PUZZLE • EASY</small><button class="close" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <h2 id="modalTitle">Ready to think?</h2>
+    <p class="desc" id="modalDesc">Read the question carefully and enter your answer.</p>
+    <div class="question" id="question">Puzzle question goes here.</div>
+    <div class="answer-row"><input id="answer" type="text" placeholder="Type your answer..." autocomplete="off"><button class="btn" id="checkBtn" onclick="checkAnswer()">Check</button></div>
+    <div class="hint" id="hint"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="modal-actions"><button class="text-btn" onclick="showHint()">Need a hint?</button><button class="text-btn" onclick="closeModal()">Back to puzzles</button></div>
+  </div>
+</div>
+
+<script>
+const puzzles = {
+  daily:{tag:'DAILY CHALLENGE',title:'The daily brain teaser',desc:'A little observation goes a long way.',q:'What has keys but cannot open locks?',a:['piano','a piano'],hint:'You might find one in a music room.',points:20},
+  logic:{tag:'LOGIC PUZZLE',title:'Think it through',desc:'Read the riddle and find the answer.',q:'A farmer has 17 sheep. All but 9 run away. How many are left?',a:['9','nine'],hint:'“All but 9” means every sheep except nine.',points:10},
+  math:{tag:'NUMBER PUZZLE',title:'Complete the sequence',desc:'Find the number that belongs next.',q:'2, 4, 8, 16, __',a:['32'],hint:'Each number is multiplied by the same amount.',points:10},
+  word:{tag:'WORD PUZZLE',title:'A curious word',desc:'Think about what the words mean.',q:'What five-letter word becomes shorter when you add two letters to it?',a:['short'],hint:'It describes length.',points:10},
+  mystery:{tag:'MYSTERY FILE',title:'The missing page',desc:'A tiny detail solves the case.',q:'In a book, what number comes immediately after page 9?',a:['10','ten'],hint:'Count forward normally. Don't overthink it.',points:10},
+  visual:{tag:'PATTERN LAB',title:'Spot the pattern',desc:'What comes next in this simple pattern?',q:'▲  ●  ▲  ●  ▲  ?',a:['circle','●','dot'],hint:'The two shapes take turns.',points:10},
+  secret:{tag:'??? • CLASSIFIED',title:'You found the hidden puzzle',desc:'Most visitors never click this. Pay attention.',q:'I am always in front of you, but can never be seen. What am I?',a:['future','the future'],hint:'It has not happened yet.',points:50}
+};
+let selectedDifficulty='Easy',currentPuzzle=null,usedHint=false,solvedSet=new Set(),score=0,streak=0;
+const $=id=>document.getElementById(id);
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2400)}
+function startPuzzle(key){
+ currentPuzzle=puzzles[key];if(!currentPuzzle)return;usedHint=false;
+ $('modalTag').textContent=currentPuzzle.tag+' • '+selectedDifficulty.toUpperCase();
+ $('modalTitle').textContent=currentPuzzle.title;$('modalDesc').textContent=currentPuzzle.desc;
+ $('question').textContent=currentPuzzle.q;$('hint').textContent='';$('feedback').textContent='';
+ $('answer').value='';$('answer').disabled=false;$('checkBtn').disabled=false;$('checkBtn').textContent='Check';
+ $('modalBackdrop').classList.add('open');setTimeout(()=>$('answer').focus(),80);
+}
+function closeModal(){$('modalBackdrop').classList.remove('open')}
+function showHint(){if(!currentPuzzle)return;usedHint=true;$('hint').textContent='HINT: '+currentPuzzle.hint}
+function checkAnswer(){
+ if(!currentPuzzle)return;const answer=$('answer').value.trim().toLowerCase().replace(/[.!?]/g,'');
+ if(!answer){$('feedback').textContent='Enter an answer first.';$('feedback').style.color='var(--muted)';return}
+ if(currentPuzzle.a.includes(answer)){
+   const key=Object.keys(puzzles).find(k=>puzzles[k]===currentPuzzle);
+   if(!solvedSet.has(key)){solvedSet.add(key);score+=Math.max(2,currentPuzzle.points-(usedHint?3:0));$('score').textContent=score;$('points').textContent=score;$('solved').textContent=solvedSet.size}
+   $('feedback').textContent='✓ Correct! Excellent thinking. +' + (usedHint?Math.max(2,currentPuzzle.points-3):currentPuzzle.points) + ' points';$('feedback').style.color='var(--good)';
+   $('answer').disabled=true;$('checkBtn').disabled=true;$('checkBtn').textContent='Solved';toast('Puzzle solved! Great work.');
+ }else{$('feedback').textContent='Not quite. Give it another try!';$('feedback').style.color='var(--danger)'}
+}
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer()});
+$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.querySelectorAll('.difficulty').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.difficulty').forEach(b=>b.classList.remove('selected'));button.classList.add('selected');selectedDifficulty=button.dataset.level;toast(selectedDifficulty+' difficulty selected');
+}));
+$('search').addEventListener('input',e=>{
+ const query=e.target.value.toLowerCase();let visible=0;
+ document.querySelectorAll('.category').forEach(card=>{const match=card.dataset.name.includes(query)||card.innerText.toLowerCase().includes(query);card.style.display=match?'':'none';if(match)visible++});
+ $('noResults').classList.toggle('hidden',visible!==0);
+});
+document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');
+ const target=$(button.dataset.target);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+}));
+function updateCountdown(){const now=new Date(),next=new Date(now);next.setHours(24,0,0,0);let sec=Math.max(0,Math.floor((next-now)/1000));const h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor(sec%3600/60)).padStart(2,'0');$('countdown').textContent=h+':'+m}
+updateCountdown();setInterval(updateCountdown,30000);
+</script>
+</body>
+</html>
