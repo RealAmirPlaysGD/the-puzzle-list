@@ -7,7 +7,7 @@
 export const VIP_PAYMENT_LINKS = {
   vip: {
     monthly: "",
-    yearly: "https://buy.stripe.com/test_3cI6oI6zg650fcB2AcdAk00"
+    yearly: ""
   },
   basic: {
     monthly: "",
