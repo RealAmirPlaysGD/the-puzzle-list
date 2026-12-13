@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Puzzle Lab</title>
+  <meta name="description" content="Enter Puzzle Lab: solve logic, number, word, mystery and pattern puzzles.">
+
+  <!-- Website favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d0b16;
+      color: #f4efff;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 22px 8%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #29213b;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #c084fc;
+    }
+
+    nav a {
+      color: #c9bddc;
+      text-decoration: none;
+      margin-left: 22px;
+    }
+
+    nav a:hover {
+      color: #c084fc;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 75px 24px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 65px 20px;
+      background: linear-gradient(135deg, #211535, #171027);
+      border: 1px solid #493064;
+      border-radius: 22px;
+    }
+
+    .tag {
+      color: #d8b4fe;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(38px, 7vw, 65px);
+      margin: 20px 0;
+    }
+
+    h1 span {
+      color: #c084fc;
+    }
+
+    .hero p {
+      color: #b9accd;
+      line-height: 1.7;
+      max-width: 550px;
+      margin: 0 auto 28px;
+    }
+
+    .button {
+      display: inline-block;
+      background: #a855f7;
+      color: white;
+      padding: 14px 25px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+
+    .button:hover {
+      background: #9333ea;
+    }
+
+    .section-title {
+      margin: 55px 0 22px;
+      font-size: 25px;
+    }
+
+    .puzzles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .puzzle {
+      background: #171322;
+      border: 1px solid #302440;
+      border-radius: 15px;
+      padding: 24px;
+      transition: 0.2s;
+    }
+
+    .puzzle:hover {
+      transform: translateY(-4px);
+      border-color: #a855f7;
+    }
+
+    .puzzle h3 {
+      margin-bottom: 10px;
+      color: #d8b4fe;
+    }
+
+    .puzzle p {
+      color: #b9accd;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .difficulty {
+      color: #a78bfa;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .challenge {
+      margin-top: 45px;
+      background: #171322;
+      border: 1px solid #493064;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #766b87;
+      border-top: 1px solid #29213b;
+      margin-top: 70px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      nav a {
+        margin: 0 8px;
+      }
+
+      main {
+        padding-top: 35px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">Puzzle Lab</div>
+
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#puzzles">Puzzles</a>
+      <a href="#daily">Daily</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="tag">Think outside the box</div>
+
+      <h1>Welcome to <span>Puzzle Lab.</span></h1>
+
+      <p>
+        A place for curious minds. Explore puzzles, solve challenges,
+        test your logic and discover how far your thinking can go.
+      </p>
+
+      <a href="#puzzles" class="button">Explore puzzles</a>
+    </section>
+
+    <h2 class="section-title" id="puzzles">Puzzle categories</h2>
+
+    <section class="puzzles">
+      <article class="puzzle">
+        <div class="difficulty">Easy - Hard</div>
+        <h3>Logic Lab</h3>
+        <p>Use reasoning and deduction to solve tricky problems.</p>
+        <button class="button" onclick="showPuzzle('Logic Lab')">Explore</button>
+      </article>
+
+      <article class="puzzle">
+        <div class="difficulty">Easy - Expert</div>
+        <h3>Number Zone</h3>
+        <p>Find number patterns and solve mathematical challenges.</p>
+        <button class="button" onclick="showPuzzle('Number Zone')">Explore</button>
+      </article>
+
+      <article class="puzzle">
+        <div class="difficulty">Medium - Hard</div>
+        <h3>Word Works</h3>
+        <p>Test your vocabulary with word-based puzzles.</p>
+        <button class="button" onclick="showPuzzle('Word Works')">Explore</button>
+      </article>
+
+      <article class="puzzle">
+        <div class="difficulty">Hard - Expert</div>
+        <h3>Mystery Room</h3>
+        <p>Investigate clues and uncover hidden answers.</p>
+        <button class="button" onclick="showPuzzle('Mystery Room')">Explore</button>
+      </article>
+
+      <article class="puzzle">
+        <div class="difficulty">Medium - Expert</div>
+        <h3>Pattern Lab</h3>
+        <p>Discover the rules behind unusual sequences.</p>
+        <button class="button" onclick="showPuzzle('Pattern Lab')">Explore</button>
+      </article>
+
+      <article class="puzzle">
+        <div class="difficulty">???</div>
+        <h3>Unknown</h3>
+        <p>Something mysterious is waiting to be discovered.</p>
+        <button class="button" onclick="showPuzzle('Unknown')">Explore</button>
+      </article>
+    </section>
+
+    <section class="challenge" id="daily">
+      <div class="tag">Daily challenge</div>
+      <h2 style="margin: 14px 0;">Ready to test your brain?</h2>
+      <p style="color:#b9accd; margin-bottom:20px;">
+        A new challenge awaits. Can you solve it?
+      </p>
+      <button class="button" onclick="dailyChallenge()">Start challenge</button>
+    </section>
+  </main>
+
+  <footer>
+    Puzzle Lab · Think differently.
+  </footer>
+
+  <script>
+    function showPuzzle(category) {
+      alert(category + " is coming soon!");
+    }
+
+    function dailyChallenge() {
+      const answer = prompt(
+        "Daily challenge:\n\nWhat comes next?\n\n2, 4, 8, 16, ?"
+      );
+
+      if (answer === null) return;
+
+      if (answer.trim() === "32") {
+        alert("Correct! You solved the challenge.");
+      } else {
+        alert("Not quite! Try thinking about how the numbers change.");
+      }
+    }
+  </script>
+
+</body>
+</html>
