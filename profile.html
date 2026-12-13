@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./style.css">
+<title>My Profile — Puzzle Lab</title>
+
+<style>
+.profile-main {
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 24px;
+}
+.profile-header {
+    background: linear-gradient(135deg, #191927, #252044);
+    border: 1px solid #393052;
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+}
+.profile-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+    display: grid;
+    place-items: center;
+    background: #9278ff;
+    color: white;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+.profile-name {
+    font-size: 30px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+.profile-email {
+    color: #9290a6;
+    margin-top: 6px;
+}
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+.profile-stat, .profile-section {
+    background: #12121d;
+    border: 1px solid #29283b;
+    border-radius: 16px;
+    padding: 22px;
+}
+.profile-stat strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 8px;
+}
+.profile-section {
+    margin-bottom: 20px;
+}
+.profile-section h2 {
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+.badge-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.profile-badge {
+    background: #242039;
+    border: 1px solid #9278ff;
+    color: #c8baff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+}
+.profile-muted {
+    color: #9290a6;
+}
+.profile-button {
+    display: inline-block;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 18px;
+    background: #9278ff;
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 18px;
+}
+#profileStatus {
+    color: #b3a2ff;
+    margin: 15px 0;
+}
+@media(max-width:760px) {
+    .profile-main {
+        margin: 15px auto;
+        padding: 15px;
+    }
+    .profile-header {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="profile-main">
+
+    <a href="./index.html" class="profile-button">← Back to Home</a>
+
+    <div id="profileStatus">Loading your profile...</div>
+
+    <div id="profileContent" hidden>
+
+        <section class="profile-header">
+            <div class="profile-avatar" id="avatar">?</div>
+            <div class="profile-name" id="username">Player</div>
+            <div class="profile-email" id="email"></div>
+            <div class="profile-muted" id="role"></div>
+        </section>
+
+        <section class="profile-stats">
+            <div class="profile-stat">
+                <span class="profile-muted">Total Points</span>
+                <strong id="points">0</strong>
+            </div>
+
+            <div class="profile-stat">
+                <span class="profile-muted">Puzzles Solved</span>
+                <strong id="solved">0</strong>
+            </div>
+
+            <div class="profile-stat">
+                <span class="profile-muted">Badges</span>
+                <strong id="badgeCount">0</strong>
+            </div>
+        </section>
+
+        <section class="profile-section">
+            <h2>My Badges</h2>
+            <div class="badge-list" id="badges">
+                <span class="profile-muted">Loading badges...</span>
+            </div>
+        </section>
+
+        <section class="profile-section">
+            <h2>Account</h2>
+            <p class="profile-muted">Your Puzzle Lab account information.</p>
+            <button class="profile-button" id="signOut">Sign Out</button>
+        </section>
+
+    </div>
+
+</main>
+
+<script type="module">
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabase = createClient(
+    "https://jwdenjjlazpkxtqrkopx.supabase.co",
+    "sb_publishable_SixCcKc6RY2EaVuMm2oTgw_HdxGYfX_"
+);
+
+const status = document.getElementById("profileStatus");
+const content = document.getElementById("profileContent");
+
+async function loadProfile() {
+    try {
+        const { data: authData, error: authError } =
+            await supabase.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.href = "./auth.html";
+            return;
+        }
+
+        const user = authData.user;
+
+        const [
+            profileResult,
+            pointsResult,
+            solvedResult,
+            roleResult,
+            badgesResult
+        ] = await Promise.all([
+            supabase
+                .from("profiles")
+                .select("username")
+                .eq("id", user.id)
+                .maybeSingle(),
+
+            supabase.rpc("get_my_points"),
+
+            supabase
+                .from("puzzle_completions")
+                .select("*", { count: "exact", head: true })
+                .eq("user_id", user.id),
+
+            supabase
+                .from("user_roles")
+                .select("role")
+                .eq("user_id", user.id)
+                .maybeSingle(),
+
+            supabase
+                .from("user_badges")
+                .select("badge_id")
+                .eq("user_id", user.id)
+        ]);
+
+        if (profileResult.error) throw profileResult.error;
+        if (pointsResult.error) throw pointsResult.error;
+        if (solvedResult.error) throw solvedResult.error;
+        if (badgesResult.error) throw badgesResult.error;
+
+        const username = profileResult.data?.username || "Player";
+
+        document.getElementById("username").textContent = username;
+        document.getElementById("avatar").textContent =
+            username.charAt(0).toUpperCase();
+
+        document.getElementById("email").textContent =
+            user.email || "No email available";
+
+        document.getElementById("role").textContent =
+            "Role: " + (roleResult.data?.role || "player").toUpperCase();
+
+        document.getElementById("points").textContent =
+            pointsResult.data ?? 0;
+
+        document.getElementById("solved").textContent =
+            solvedResult.count ?? 0;
+
+        const badgeIds = (badgesResult.data || [])
+            .map(item => item.badge_id);
+
+        let badgeDefinitions = [];
+
+        if (badgeIds.length > 0) {
+            const { data, error } = await supabase
+                .from("badges")
+                .select("id, name, description")
+                .in("id", badgeIds);
+
+            if (error) throw error;
+            badgeDefinitions = data || [];
+        }
+
+        const badgeContainer = document.getElementById("badges");
+        badgeContainer.replaceChildren();
+
+        document.getElementById("badgeCount").textContent =
+            badgeDefinitions.length;
+
+        if (badgeDefinitions.length === 0) {
+            badgeContainer.textContent = "No badges earned yet.";
+            badgeContainer.className = "badge-list profile-muted";
+        } else {
+            badgeDefinitions.forEach(badge => {
+                const element = document.createElement("div");
+                element.className = "profile-badge";
+                element.textContent = badge.name;
+                element.title = badge.description || "";
+                badgeContainer.appendChild(element);
+            });
+        }
+
+        status.textContent = "";
+        content.hidden = false;
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "Couldn't load your profile: " + error.message;
+    }
+}
+
+document.getElementById("signOut").addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    window.location.href = "./index.html";
+});
+
+loadProfile();
+</script>
+
+</body>
+</html>
