@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./style.css">
+<title>Leaderboard — Puzzle Lab</title>
+
+<style>
+.leaderboard-main {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+.leaderboard-hero {
+    background: linear-gradient(135deg, #191927, #252044);
+    border: 1px solid #393052;
+    border-radius: 20px;
+    padding: 35px;
+    margin-bottom: 25px;
+}
+
+.leaderboard-hero h1 {
+    font-size: 36px;
+    margin: 0 0 10px;
+}
+
+.leaderboard-hero p {
+    color: #9290a6;
+    margin: 0;
+}
+
+.leaderboard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.player-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #12121d;
+    border: 1px solid #29283b;
+    border-radius: 16px;
+    padding: 18px;
+    transition: .2s;
+}
+
+.player-card:hover {
+    border-color: #9278ff;
+    transform: translateY(-2px);
+}
+
+.player-rank {
+    font-size: 22px;
+    font-weight: 900;
+    width: 42px;
+    text-align: center;
+    color: #b3a2ff;
+    flex-shrink: 0;
+}
+
+.player-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    background: #9278ff;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.player-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.player-name {
+    font-size: 17px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.player-bio {
+    color: #9290a6;
+    font-size: 13px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.player-points {
+    font-size: 17px;
+    font-weight: 800;
+    color: #b3a2ff;
+    white-space: nowrap;
+}
+
+.player-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+}
+
+.rank-badge {
+    background: #242039;
+    border: 1px solid #9278ff;
+    color: #c8baff;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.leaderboard-status {
+    color: #b3a2ff;
+    margin: 20px 0;
+}
+
+.leaderboard-button {
+    display: inline-block;
+    background: #9278ff;
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.empty-state {
+    background: #12121d;
+    border: 1px solid #29283b;
+    border-radius: 16px;
+    padding: 35px;
+    text-align: center;
+    color: #9290a6;
+}
+
+@media(max-width:600px) {
+    .leaderboard-main {
+        padding: 14px;
+        margin: 15px auto;
+    }
+
+    .leaderboard-hero {
+        padding: 24px;
+    }
+
+    .leaderboard-hero h1 {
+        font-size: 28px;
+    }
+
+    .player-card {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .player-rank {
+        width: 27px;
+        font-size: 17px;
+    }
+
+    .player-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+    }
+
+    .player-points {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="leaderboard-main">
+
+    <a href="./index.html" class="leaderboard-button">
+        ← Back to Home
+    </a>
+
+    <section class="leaderboard-hero">
+        <h1>Global Leaderboard</h1>
+        <p>See who's leading Puzzle Lab. Solve puzzles and climb the rankings.</p>
+    </section>
+
+    <div id="leaderboardStatus" class="leaderboard-status">
+        Loading leaderboard...
+    </div>
+
+    <section id="leaderboard" class="leaderboard-list"></section>
+
+</main>
+
+<script type="module">
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabase = createClient(
+    "https://jwdenjjlazpkxtqrkopx.supabase.co",
+    "sb_publishable_SixCcKc6RY2EaVuMm2oTgw_HdxGYfX_"
+);
+
+const leaderboard = document.getElementById("leaderboard");
+const status = document.getElementById("leaderboardStatus");
+
+function createBadge(text) {
+    const badge = document.createElement("span");
+    badge.className = "rank-badge";
+    badge.textContent = text;
+    return badge;
+}
+
+function createPlayerCard(player, index) {
+    const card = document.createElement("article");
+    card.className = "player-card";
+
+    const rank = document.createElement("div");
+    rank.className = "player-rank";
+    rank.textContent = "#" + (index + 1);
+
+    const avatar = document.createElement("img");
+    avatar.className = "player-avatar";
+    avatar.alt = player.username + "'s profile picture";
+    avatar.src = player.avatar_url || "";
+    
+    if (!player.avatar_url) {
+        avatar.style.display = "none";
+
+        const fallback = document.createElement("div");
+        fallback.className = "player-avatar";
+        fallback.textContent =
+            (player.username || "P").charAt(0).toUpperCase();
+
+        card.append(rank, fallback);
+    } else {
+        avatar.onerror = () => {
+            avatar.replaceWith(createFallback(player.username));
+        };
+
+        card.append(rank, avatar);
+    }
+
+    const info = document.createElement("div");
+    info.className = "player-info";
+
+    const name = document.createElement("div");
+    name.className = "player-name";
+    name.textContent = player.username || "Player";
+
+    const bio = document.createElement("div");
+    bio.className = "player-bio";
+    bio.textContent = player.bio || "No bio yet.";
+
+    const badges = document.createElement("div");
+    badges.className = "player-badges";
+
+    if (index === 0) {
+        badges.appendChild(createBadge("TOP 1"));
+    } else if (index < 5) {
+        badges.appendChild(createBadge("TOP 5"));
+    } else if (index < 10) {
+        badges.appendChild(createBadge("TOP 10"));
+    }
+
+    info.append(name, bio, badges);
+
+    const points = document.createElement("div");
+    points.className = "player-points";
+    points.textContent =
+        Number(player.points || 0).toLocaleString() + " pts";
+
+    card.append(info, points);
+
+    return card;
+}
+
+function createFallback(username) {
+    const fallback = document.createElement("div");
+    fallback.className = "player-avatar";
+    fallback.textContent =
+        (username || "P").charAt(0).toUpperCase();
+    return fallback;
+}
+
+async function loadLeaderboard() {
+    try {
+        const { data, error } = await supabase
+            .from("public_leaderboard")
+            .select("user_id,username,avatar_url,bio,points")
+            .order("points", { ascending: false })
+            .limit(100);
+
+        if (error) throw error;
+
+        leaderboard.replaceChildren();
+
+        if (!data || data.length === 0) {
+            status.textContent = "";
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent =
+                "No players yet. Be the first to earn points!";
+            leaderboard.appendChild(empty);
+            return;
+        }
+
+        data.forEach((player, index) => {
+            leaderboard.appendChild(
+                createPlayerCard(player, index)
+            );
+        });
+
+        status.textContent =
+            "Showing the top " + data.length + " players.";
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "Couldn't load leaderboard: " + error.message;
+    }
+}
+
+loadLeaderboard();
+</script>
+
+</body>
+</html>
