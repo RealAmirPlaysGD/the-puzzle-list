@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="style.css">
+<title>Account — Puzzle Lab</title>
+</head>
+<body class="auth-page">
+
+<main class="auth-main">
+  <a href="index.html" class="back-link">← Back to Puzzle Lab</a>
+
+  <section class="auth-card">
+    <div class="brand auth-brand">
+      <div class="brand-icon">✦</div>
+      Puzzle Lab
+    </div>
+
+    <div class="eyebrow">PLAYER ACCESS</div>
+    <h1 id="authTitle">Sign in</h1>
+    <p id="authDescription">Sign in to access your player account.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab">Sign in</button>
+      <button class="auth-tab" id="registerTab">Create account</button>
+    </div>
+
+    <form id="authForm">
+      <div id="usernameGroup" class="hidden">
+        <label for="username">Username</label>
+        <input id="username" type="text" minlength="3" maxlength="20"
+          pattern="[A-Za-z0-9_]{3,20}" placeholder="Choose a username">
+      </div>
+
+      <label for="email">Email address</label>
+      <input id="email" type="email" placeholder="you@example.com" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" minlength="6"
+        placeholder="At least 6 characters" required>
+
+      <button class="button auth-submit" type="submit" id="authSubmit">
+        Sign in
+      </button>
+
+      <p class="feedback" id="authFeedback"></p>
+    </form>
+
+    <p class="auth-note">
+      If email confirmation is enabled, check your email after registering.
+    </p>
+  </section>
+</main>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>
