@@ -121,6 +121,46 @@
     font-weight: 800;
 }
 
+.rank-badge[data-badge="top_1"] {
+    border-color: #ffd166;
+    color: #ffd166;
+}
+
+.rank-badge[data-badge="top_5"] {
+    border-color: #d7d7e6;
+    color: #d7d7e6;
+}
+
+.rank-badge[data-badge="top_10"] {
+    border-color: #d59a6c;
+    color: #d59a6c;
+}
+
+.rank-badge[data-badge^="former_"] {
+    border-style: dashed;
+    border-color: #8b7f4f;
+    color: #d8c98a;
+}
+
+.rank-badge[data-badge="vip"] {
+    background: #3a2f10;
+    border-color: #ffd166;
+    color: #ffe9a8;
+}
+
+.rank-badge[data-badge="admin"],
+.rank-badge[data-badge="owner"] {
+    background: #3a1520;
+    border-color: #ff6b8b;
+    color: #ffb3c1;
+}
+
+.rank-badge[data-badge="og"] {
+    background: #16302a;
+    border-color: #4fd1a5;
+    color: #a5f0d6;
+}
+
 .leaderboard-status {
     color: #b3a2ff;
     margin: 20px 0;
@@ -218,14 +258,23 @@ const supabase = createClient(
 const leaderboard = document.getElementById("leaderboard");
 const status = document.getElementById("leaderboardStatus");
 
-function createBadge(text) {
+function createBadge(text, id, description) {
     const badge = document.createElement("span");
     badge.className = "rank-badge";
     badge.textContent = text;
+
+    if (id) {
+        badge.dataset.badge = id;
+    }
+
+    if (description) {
+        badge.title = description;
+    }
+
     return badge;
 }
 
-function createPlayerCard(player, index) {
+function createPlayerCard(player, index, badgeDefs, userBadges) {
     const card = document.createElement("article");
     card.className = "player-card";
 
@@ -269,13 +318,38 @@ function createPlayerCard(player, index) {
     const badges = document.createElement("div");
     badges.className = "player-badges";
 
-    if (index === 0) {
-        badges.appendChild(createBadge("TOP 1"));
-    } else if (index < 5) {
-        badges.appendChild(createBadge("TOP 5"));
-    } else if (index < 10) {
-        badges.appendChild(createBadge("TOP 10"));
+    const shown = new Set();
+
+    function addBadge(id, fallbackName) {
+        if (shown.has(id)) {
+            return;
+        }
+
+        shown.add(id);
+
+        const def = badgeDefs.get(id);
+        badges.appendChild(
+            createBadge(
+                def ? def.name : fallbackName,
+                id,
+                def ? def.description : ""
+            )
+        );
     }
+
+    // Badges from the player's current rank.
+    if (index === 0) {
+        addBadge("top_1", "TOP 1");
+    } else if (index < 5) {
+        addBadge("top_5", "TOP 5");
+    } else if (index < 10) {
+        addBadge("top_10", "TOP 10");
+    }
+
+    // Badges saved with the account (VIP, FORMER TOP 1, OG and others).
+    (userBadges.get(player.user_id) || []).forEach(id => {
+        addBadge(id, String(id).replace(/_/g, " ").toUpperCase());
+    });
 
     info.append(name, bio, badges);
 
@@ -299,13 +373,41 @@ function createFallback(username) {
 
 async function loadLeaderboard() {
     try {
-        const { data, error } = await supabase
-            .from("public_leaderboard")
-            .select("user_id,username,avatar_url,bio,points")
-            .order("points", { ascending: false })
-            .limit(100);
+        const [boardResult, defsResult, awardsResult] =
+            await Promise.all([
+                supabase
+                    .from("public_leaderboard")
+                    .select("user_id,username,avatar_url,bio,points")
+                    .order("points", { ascending: false })
+                    .limit(100),
 
-        if (error) throw error;
+                supabase
+                    .from("badges")
+                    .select("id,name,description")
+                    .limit(200),
+
+                supabase
+                    .from("user_badges")
+                    .select("user_id,badge_id")
+            ]);
+
+        if (boardResult.error) throw boardResult.error;
+
+        const data = boardResult.data;
+
+        const badgeDefs = new Map();
+
+        (defsResult.data || []).forEach(item => {
+            badgeDefs.set(item.id, item);
+        });
+
+        const userBadges = new Map();
+
+        (awardsResult.data || []).forEach(item => {
+            const list = userBadges.get(item.user_id) || [];
+            list.push(item.badge_id);
+            userBadges.set(item.user_id, list);
+        });
 
         leaderboard.replaceChildren();
 
@@ -321,7 +423,7 @@ async function loadLeaderboard() {
 
         data.forEach((player, index) => {
             leaderboard.appendChild(
-                createPlayerCard(player, index)
+                createPlayerCard(player, index, badgeDefs, userBadges)
             );
         });
 

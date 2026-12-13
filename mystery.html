@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <title>Mystery Files — Puzzle Lab</title>
 </head>
-<body>
+<body data-puzzle="mystery">
 <div class="layout">
 <aside class="sidebar">
   <div class="brand"><div class="brand-icon">✦</div> Puzzle Lab</div>
@@ -16,7 +16,8 @@
     <a class="nav-link" href="index.html">⌂ Home</a>
     <a class="nav-link" href="puzzles.html">▦ All puzzles</a>
     <a class="nav-link" href="daily.html">◷ Daily challenge</a>
-    <a class="nav-link" href="difficulty.html">⚙ Difficulty</a>
+    <a class="nav-link" href="difficulty.html">
+    <a class="nav-link" href="shop.html">✦ Shop</a>⚙ Difficulty</a>
   </nav>
   <div class="nav-label">CATEGORIES</div>
   <nav>
@@ -30,12 +31,11 @@
 </aside>
 <main>
   <div class="topbar"><div><small>CATEGORY / INVESTIGATION</small><h2 style="margin:5px 0">Mystery files</h2></div><div class="score-pill">✦ <span data-score>0</span> points</div></div>
-  <div class="page-heading"><div class="eyebrow">MYSTERY FILE · 10 BASE POINTS</div><h1>Investigate the clues.</h1><p>Every mystery has an answer. Look carefully before making your decision.</p></div>
+  <div class="page-heading"><div class="eyebrow">MYSTERY FILE</div><h1>Investigate the clues.</h1><p>Every mystery has an answer. Look carefully before making your decision.</p></div>
   <div class="puzzle-panel" id="puzzlePanel"></div>
   <footer>PUZZLE LAB · Mystery files</footer>
 </main>
 </div>
-<script src="script.js"></script>
-<script>document.addEventListener("DOMContentLoaded", () => startPuzzle("mystery"));</script>
+<script type="module" src="script.js"></script>
 </body>
 </html>

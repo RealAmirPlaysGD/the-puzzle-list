@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <title>Word Puzzles — Puzzle Lab</title>
 </head>
-<body>
+<body data-puzzle="word">
 <div class="layout">
 <aside class="sidebar">
   <div class="brand"><div class="brand-icon">✦</div> Puzzle Lab</div>
@@ -16,7 +16,8 @@
     <a class="nav-link" href="index.html">⌂ Home</a>
     <a class="nav-link" href="puzzles.html">▦ All puzzles</a>
     <a class="nav-link" href="daily.html">◷ Daily challenge</a>
-    <a class="nav-link" href="difficulty.html">⚙ Difficulty</a>
+    <a class="nav-link" href="difficulty.html">
+    <a class="nav-link" href="shop.html">✦ Shop</a>⚙ Difficulty</a>
   </nav>
   <div class="nav-label">CATEGORIES</div>
   <nav>
@@ -30,12 +31,11 @@
 </aside>
 <main>
   <div class="topbar"><div><small>CATEGORY / LANGUAGE</small><h2 style="margin:5px 0">Word puzzles</h2></div><div class="score-pill">✦ <span data-score>0</span> points</div></div>
-  <div class="page-heading"><div class="eyebrow">WORD PUZZLE · 10 BASE POINTS</div><h1>Words can be tricky.</h1><p>Think about meanings, spelling, and how words can change.</p></div>
+  <div class="page-heading"><div class="eyebrow">WORD PUZZLE</div><h1>Words can be tricky.</h1><p>Think about meanings, spelling, and how words can change.</p></div>
   <div class="puzzle-panel" id="puzzlePanel"></div>
   <footer>PUZZLE LAB · Word puzzles</footer>
 </main>
 </div>
-<script src="script.js"></script>
-<script>document.addEventListener("DOMContentLoaded", () => startPuzzle("word"));</script>
+<script type="module" src="script.js"></script>
 </body>
 </html>

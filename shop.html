@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>Shop — Puzzle Lab</title>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">✦</div> Puzzle Lab</div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav>
+    <a class="nav-link" href="index.html">⌂ Home</a>
+    <a class="nav-link" href="puzzles.html">▦ All puzzles</a>
+    <a class="nav-link" href="daily.html">◷ Daily challenge</a>
+    <a class="nav-link" href="difficulty.html">⚙ Difficulty</a>
+  </nav>
+  <div class="nav-label">COMMUNITY</div>
+  <nav>
+    <a class="nav-link" href="leaderboard.html">♛ Leaderboard</a>
+    <a class="nav-link" href="shop.html">✦ Shop</a>
+    <a class="nav-link" href="profile.html">◉ My profile</a>
+  </nav>
+  <div class="nav-label">CATEGORIES</div>
+  <nav>
+    <a class="nav-link" href="logic.html">◇ Logic</a>
+    <a class="nav-link" href="math.html">∑ Math</a>
+    <a class="nav-link" href="word.html">Aa Word</a>
+    <a class="nav-link" href="mystery.html">⌕ Mystery</a>
+    <a class="nav-link" href="visual.html">◈ Pattern Lab</a>
+    <a class="nav-link" href="secret.html">▣ Classified</a>
+  </nav>
+</aside>
+<main>
+
+  <div class="topbar">
+    <div>
+      <small>PUZZLE LAB STORE</small>
+      <h2 style="margin:5px 0">Shop</h2>
+    </div>
+    <div class="topbar-actions">
+      <div class="score-pill">✦ <span data-score>0</span> points</div>
+      <a class="button secondary" href="auth.html" data-auth-link>Sign in</a>
+      <button class="button secondary hidden" type="button" data-signout>Sign out</button>
+    </div>
+  </div>
+
+  <div class="page-heading">
+    <div class="eyebrow">MEMBERSHIP</div>
+    <h1>Get more from Puzzle Lab.</h1>
+    <p>Press the VIP title below to open the VIP menu and see the plans.</p>
+  </div>
+
+  <!-- VIP TITLE: press it to open the VIP menu -->
+  <button class="vip-banner" type="button" data-vip-open aria-expanded="false" aria-controls="vipMenu">
+    <span class="vip-banner-text">
+      <span class="vip-banner-title">VIP</span>
+      <span class="vip-banner-sub">Extra puzzles, frames, effects and themes.</span>
+    </span>
+    <span class="vip-banner-action">Open VIP menu</span>
+  </button>
+
+  <!-- VIP MENU -->
+  <section class="vip-menu hidden" id="vipMenu" data-vip-menu>
+
+    <div class="vip-plans">
+
+      <article class="vip-plan" data-vip-plan="vip">
+        <h2>VIP</h2>
+        <div class="eyebrow">PERKS</div>
+        <ul class="vip-perks">
+          <li>Exclusive VIP puzzles</li>
+          <li>Premium profile frames</li>
+          <li>Animated profile effects</li>
+          <li>Premium themes</li>
+          <li>Special VIP leaderboard styling</li>
+          <li>Everything in Basic</li>
+        </ul>
+        <div class="vip-divider"></div>
+        <div class="vip-prices" data-vip-plan-options>
+          <button class="vip-price selected" type="button" data-vip-price="monthly">
+            <strong>$2.99</strong><span>/month</span>
+          </button>
+          <button class="vip-price" type="button" data-vip-price="yearly">
+            <strong>$29.99</strong><span>/year</span>
+          </button>
+        </div>
+        <p class="vip-save">Save $5.89 per year</p>
+        <p class="vip-fine">Compared with paying $2.99 every month for 12 months ($35.88).</p>
+        <button class="button" type="button" data-vip-buy>Buy VIP</button>
+        <p class="vip-fine">You pay on Stripe. Cancel any time.</p>
+      </article>
+
+      <article class="vip-plan" data-vip-plan="basic">
+        <h2>VIP Basic</h2>
+        <div class="eyebrow">PERKS</div>
+        <ul class="vip-perks">
+          <li>VIP badge</li>
+          <li>5 daily bonus points</li>
+          <li>Exclusive profile colors</li>
+          <li>Basic VIP themes</li>
+          <li>VIP name styling</li>
+        </ul>
+        <div class="vip-divider"></div>
+        <div class="vip-prices" data-vip-plan-options>
+          <button class="vip-price selected" type="button" data-vip-price="monthly">
+            <strong>$1.49</strong><span>/month</span>
+          </button>
+          <button class="vip-price" type="button" data-vip-price="yearly">
+            <strong>$14.99</strong><span>/year</span>
+          </button>
+        </div>
+        <button class="button" type="button" data-vip-buy>Buy VIP Basic</button>
+        <p class="vip-fine">You pay on Stripe. Cancel any time.</p>
+      </article>
+
+    </div>
+
+  </section>
+
+  <footer>PUZZLE LAB · Shop</footer>
+
+</main>
+</div>
+<script type="module" src="script.js"></script>
+</body>
+</html>

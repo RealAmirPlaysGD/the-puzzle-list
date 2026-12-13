@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <title>Visual Puzzles — Puzzle Lab</title>
 </head>
-<body>
+<body data-puzzle="visual">
 
 <div class="layout">
   <aside class="sidebar">
@@ -23,7 +23,8 @@
       <a class="nav-link" href="index.html">⌂ Dashboard</a>
       <a class="nav-link" href="puzzles.html">▦ All Puzzles</a>
       <a class="nav-link" href="daily.html">◷ Daily Challenge</a>
-      <a class="nav-link" href="difficulty.html">◈ Difficulty</a>
+      <a class="nav-link" href="difficulty.html">
+      <a class="nav-link" href="shop.html">✦ Shop</a>◈ Difficulty</a>
     </nav>
 
     <div class="nav-label">CATEGORIES</div>
@@ -64,12 +65,7 @@
   </main>
 </div>
 
-<script src="script.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  startPuzzle("visual");
-});
-</script>
+<script type="module" src="script.js"></script>
 
 </body>
 </html>

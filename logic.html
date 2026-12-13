@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Difficulty — Puzzle Lab</title>
+<title>Logic Puzzles — Puzzle Lab</title>
 </head>
-<body>
+<body data-puzzle="logic">
 <div class="layout">
 <aside class="sidebar">
   <div class="brand"><div class="brand-icon">✦</div> Puzzle Lab</div>
@@ -16,11 +16,12 @@
     <a class="nav-link" href="index.html">⌂ Home</a>
     <a class="nav-link" href="puzzles.html">▦ All puzzles</a>
     <a class="nav-link" href="daily.html">◷ Daily challenge</a>
-    <a class="nav-link active" href="difficulty.html">⚙ Difficulty</a>
+    <a class="nav-link" href="difficulty.html">
+    <a class="nav-link" href="shop.html">✦ Shop</a>⚙ Difficulty</a>
   </nav>
   <div class="nav-label">CATEGORIES</div>
   <nav>
-    <a class="nav-link" href="logic.html">◇ Logic</a>
+    <a class="nav-link active" href="logic.html">◇ Logic</a>
     <a class="nav-link" href="math.html">∑ Math</a>
     <a class="nav-link" href="word.html">Aa Word</a>
     <a class="nav-link" href="mystery.html">⌕ Mystery</a>
@@ -29,17 +30,12 @@
   </nav>
 </aside>
 <main>
-  <div class="topbar"><div><small>PERSONALIZE YOUR EXPERIENCE</small><h2 style="margin:5px 0">Difficulty settings</h2></div><div class="score-pill">✦ <span data-score>0</span> points</div></div>
-  <div class="page-heading"><div class="eyebrow">YOUR SETTINGS</div><h1>Choose your level.</h1><p>Difficulty changes the points you earn for solving a puzzle.</p></div>
-  <div class="difficulty-options">
-    <button class="difficulty-option" data-difficulty-choice="Easy"><div class="eyebrow">1× POINTS</div><h2>Easy</h2><p>Standard puzzle scoring.</p></button>
-    <button class="difficulty-option" data-difficulty-choice="Medium"><div class="eyebrow">1.5× POINTS</div><h2>Medium</h2><p>Earn more points per puzzle.</p></button>
-    <button class="difficulty-option" data-difficulty-choice="Hard"><div class="eyebrow">2× POINTS</div><h2>Hard</h2><p>Maximum point multiplier.</p></button>
-  </div>
-  <section class="section"><div class="card"><h3>Current difficulty</h3><p>Your selected level: <strong data-difficulty>Easy</strong></p></div></section>
-  <footer>PUZZLE LAB · Difficulty settings</footer>
+  <div class="topbar"><div><small>CATEGORY / REASONING</small><h2 style="margin:5px 0">Logic puzzles</h2></div><div class="score-pill">✦ <span data-score>0</span> points</div></div>
+  <div class="page-heading"><div class="eyebrow">LOGIC PUZZLE · SERVER AWARDED POINTS</div><h1>Think it through.</h1><p>Read carefully, then enter your answer. Your progress is saved with your account.</p></div>
+  <div class="puzzle-panel" id="puzzlePanel"></div>
+  <footer>PUZZLE LAB · Logic puzzles</footer>
 </main>
 </div>
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
