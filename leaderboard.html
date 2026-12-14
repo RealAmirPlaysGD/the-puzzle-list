@@ -340,7 +340,7 @@ function createPlayerCard(player, index, badgeDefs, userBadges) {
         addBadge("top_10", "TOP 10");
     }
 
-    // Badges saved with the account (VIP, FORMER TOP 1, OG and others).
+    // Badges saved with the account (FORMER TOP 1, OG and others).
     (userBadges.get(player.user_id) || []).forEach(id => {
         addBadge(id, String(id).replace(/_/g, " ").toUpperCase());
     });

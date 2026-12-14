@@ -29,7 +29,10 @@ delete from public.user_badges where badge_id like 'vip%';
 -- 4. Remove the VIP badge from the badge list.
 delete from public.badges where id like 'vip%';
 
--- 5. Remove a VIP account role, if one exists.
+-- 5. Remove the old VIP daily bonus rows. Their 5 points go too.
+delete from public.puzzle_completions where puzzle_id like 'vip_bonus_%';
+
+-- 6. Remove a VIP account role, if one exists.
 do $$
 begin
   if exists (

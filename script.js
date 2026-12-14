@@ -132,7 +132,7 @@ async function updateAccount() {
 
   const [profileResult, solvedResult] = await Promise.all([
     supabase.from("profiles").select("username").eq("id", currentUser.id).maybeSingle(),
-    supabase.from("puzzle_completions").select("*", { count: "exact", head: true }).eq("user_id", currentUser.id).not("puzzle_id", "like", "vip_bonus_%")
+    supabase.from("puzzle_completions").select("*", { count: "exact", head: true }).eq("user_id", currentUser.id)
   ]);
   if (profileResult.error) console.error("Profile error:", profileResult.error.message);
   if (solvedResult.error) console.error("Puzzle count error:", solvedResult.error.message);
