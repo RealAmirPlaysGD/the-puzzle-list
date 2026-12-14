@@ -1,6 +1,5 @@
 
 import { supabase } from "./supabase.js";
-import { getPaymentLink } from "./payments.js";
 
 let currentUser = null;
 let currentPuzzle = null;
@@ -72,78 +71,7 @@ function notify(message) {
   setTimeout(() => toast.classList.remove("show"), 2400);
 }
 
-// VIP members collect 5 extra points, one time each day.
-async function setupVipBonus() {
-  const card = document.querySelector("[data-vip-card]");
-  const button = document.querySelector("[data-vip-claim]");
-  const status = document.querySelector("[data-vip-status]");
-
-  if (!card || !button || !status || !currentUser) return;
-
-  card.classList.add("hidden");
-
-  const { data: badges, error } = await supabase
-    .from("user_badges")
-    .select("badge_id")
-    .eq("user_id", currentUser.id);
-
-  if (error) {
-    console.error("Badge error:", error.message);
-    return;
-  }
-
-  const isVip = (badges || []).some(item => item.badge_id === "vip");
-
-  if (!isVip) return;
-
-  const bonusId = "vip_bonus_" + new Date().toISOString().slice(0, 10);
-
-  function showCollected(collected) {
-    button.disabled = collected;
-    button.textContent = collected
-      ? "✓ Collected today"
-      : "✦ Collect 5 points";
-    status.textContent = collected
-      ? "Come back tomorrow for 5 more points."
-      : "VIP members get 5 extra points each day.";
-  }
-
-  const { data: collectedToday } = await supabase
-    .from("puzzle_completions")
-    .select("id")
-    .eq("user_id", currentUser.id)
-    .eq("puzzle_id", bonusId)
-    .limit(1);
-
-  showCollected(Boolean(collectedToday && collectedToday.length));
-
-  card.classList.remove("hidden");
-
-  if (button.dataset.vipWired) return;
-
-  button.dataset.vipWired = "true";
-
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    status.textContent = "Collecting...";
-
-    const { error: claimError } = await supabase.rpc(
-      "claim_vip_daily_bonus"
-    );
-
-    if (claimError) {
-      status.textContent = claimError.message;
-      button.disabled = false;
-      return;
-    }
-
-    notify("You got 5 VIP points!");
-    showCollected(true);
-    await updateAccount();
-  });
-}
-
-// The shop: the VIP title opens the VIP menu, and each plan picks a price.
+// The shop: the VIP title opens the plan list, and each plan picks a price.
 function setupVipMenu() {
   const banner = document.querySelector("[data-vip-open]");
   const menu = document.querySelector("[data-vip-menu]");
@@ -165,42 +93,11 @@ function setupVipMenu() {
         options.querySelectorAll("[data-vip-price]").forEach(item => {
           item.classList.toggle("selected", item === button);
         });
+              });
       });
-    });
-  });
-
-  document.querySelectorAll("[data-vip-buy]").forEach(button => {
-    button.addEventListener("click", () => {
-      const plan = button.closest(".vip-plan");
-      const chosen = plan?.querySelector("[data-vip-price].selected");
-      const link = getPaymentLink(
-        plan?.dataset.vipPlan,
-        chosen?.dataset.vipPrice
-      );
-
-      if (!link) {
-        notify("Payment links are not set up yet.");
-        return;
-      }
-
-      if (!currentUser) {
-        notify("Sign in first. Then your VIP goes to your account.");
-        window.location.href = "auth.html";
-        return;
-      }
-
-      const url = new URL(link);
-
-      if (currentUser.email) {
-        url.searchParams.set("prefilled_email", currentUser.email);
-      }
-
-      url.searchParams.set("client_reference_id", currentUser.id);
-
-      window.location.href = url.toString();
-    });
   });
 }
+
 
 async function updateAccount() {
   const { data } = await supabase.auth.getSession();
@@ -222,9 +119,6 @@ async function updateAccount() {
     document.querySelectorAll("[data-account-card]").forEach(el => {
       el.classList.add("hidden");
     });
-    document.querySelectorAll("[data-vip-card]").forEach(el => {
-      el.classList.add("hidden");
-    });
     document.querySelectorAll("[data-username]").forEach(el => {
       el.textContent = "player";
     });
@@ -235,8 +129,6 @@ async function updateAccount() {
   document.querySelectorAll("[data-account-card]").forEach(el => {
     el.classList.remove("hidden");
   });
-
-  await setupVipBonus();
 
   const [profileResult, solvedResult] = await Promise.all([
     supabase.from("profiles").select("username").eq("id", currentUser.id).maybeSingle(),
@@ -372,10 +264,6 @@ async function checkAnswer() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupVipMenu();
-
-  if (new URLSearchParams(window.location.search).get("vip") === "success") {
-    notify("Thank you! Stripe will confirm your payment.");
-  }
 
   const pagePuzzle = document.body.dataset.puzzle;
 
