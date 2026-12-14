@@ -217,6 +217,7 @@
     }
 }
 </style>
+<script src="theme.js"></script>
 </head>
 
 <body>
@@ -243,6 +244,7 @@
 <script type="module">
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { backgroundClass, frameClass, nameOf } from "./cosmetics.js";
 
 const supabase = createClient(
     "https://jwdenjjlazpkxtqrkopx.supabase.co",
@@ -268,9 +270,15 @@ function createBadge(text, id, description) {
     return badge;
 }
 
-function createPlayerCard(player, index, badgeDefs, userBadges) {
+function createPlayerCard(player, index, badgeDefs, userBadges, looks) {
     const card = document.createElement("article");
     card.className = "player-card";
+
+    const look = looks.get(player.user_id) || {};
+
+    if (look.background_id) {
+        card.classList.add(backgroundClass(look.background_id));
+    }
 
     const rank = document.createElement("div");
     rank.className = "player-rank";
@@ -303,7 +311,7 @@ function createPlayerCard(player, index, badgeDefs, userBadges) {
 
     const name = document.createElement("div");
     name.className = "player-name";
-    name.textContent = player.username || "Player";
+    name.textContent = nameOf({ ...player, display_name: look.display_name });
 
     const bio = document.createElement("div");
     bio.className = "player-bio";
@@ -352,6 +360,11 @@ function createPlayerCard(player, index, badgeDefs, userBadges) {
     points.textContent =
         Number(player.points || 0).toLocaleString() + " pts";
 
+    if (look.frame_id) {
+        const frame = frameClass(look.frame_id);
+        card.querySelectorAll(".player-avatar").forEach(el => el.classList.add(frame));
+    }
+
     card.append(info, points);
 
     return card;
@@ -367,7 +380,7 @@ function createFallback(username) {
 
 async function loadLeaderboard() {
     try {
-        const [boardResult, defsResult, awardsResult] =
+        const [boardResult, defsResult, awardsResult, looksResult] =
             await Promise.all([
                 supabase
                     .from("public_leaderboard")
@@ -382,7 +395,11 @@ async function loadLeaderboard() {
 
                 supabase
                     .from("user_badges")
-                    .select("user_id,badge_id")
+                    .select("user_id,badge_id"),
+
+                supabase
+                    .from("profiles")
+                    .select("id,display_name,frame_id,background_id")
             ]);
 
         if (boardResult.error) throw boardResult.error;
@@ -393,6 +410,12 @@ async function loadLeaderboard() {
 
         (defsResult.data || []).forEach(item => {
             badgeDefs.set(item.id, item);
+        });
+
+        const looks = new Map();
+
+        (looksResult.data || []).forEach(item => {
+            looks.set(item.id, item);
         });
 
         const userBadges = new Map();
@@ -417,7 +440,7 @@ async function loadLeaderboard() {
 
         data.forEach((player, index) => {
             leaderboard.appendChild(
-                createPlayerCard(player, index, badgeDefs, userBadges)
+                createPlayerCard(player, index, badgeDefs, userBadges, looks)
             );
         });
 

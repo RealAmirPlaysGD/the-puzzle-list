@@ -154,6 +154,7 @@
     }
 }
 </style>
+<script src="theme.js"></script>
 </head>
 
 <body>
@@ -165,9 +166,10 @@
 
     <div id="profileContent" hidden>
 
-        <section class="profile-header">
+        <section class="profile-header" id="profileHeader">
             <div id="avatar" class="profile-avatar">?</div>
             <div class="profile-name" id="username">Player</div>
+            <div class="profile-handle" id="handle"></div>
             <div class="profile-email" id="email"></div>
             <div class="profile-muted" id="role"></div>
             <div class="profile-bio" id="bioDisplay"></div>
@@ -191,7 +193,7 @@
         <section class="profile-section">
             <h2>Customize Profile</h2>
             <p class="profile-muted">
-                Change your profile picture, username, and bio.
+                Change your profile picture, display name, username, and bio.
             </p>
 
             <div id="editStatus" aria-live="polite"></div>
@@ -211,6 +213,22 @@
             </button>
 
             <hr style="border-color:#29283b;margin:25px 0;">
+
+            <label class="profile-label" for="displayNameInput">
+                Display name
+            </label>
+            <input
+                class="profile-input"
+                id="displayNameInput"
+                type="text"
+                maxlength="24"
+                autocomplete="nickname"
+                placeholder="Your display name"
+            >
+            <p class="profile-help">
+                2–24 characters. This is the name other players see. Leave it
+                empty to show your username.
+            </p>
 
             <label class="profile-label" for="usernameInput">
                 Username
@@ -249,6 +267,25 @@
         </section>
 
         <section class="profile-section">
+            <h2>My Cosmetics</h2>
+            <p class="profile-muted">
+                Profile frames and backgrounds you bought in the Shop.
+                <a href="./shop.html" style="color:#b3a2ff">Get more in the Shop</a>.
+            </p>
+            <div id="cosmeticsStatus" class="cos-status"></div>
+            <div class="cos-owned-list" id="cosmeticsList"></div>
+        </section>
+
+        <section class="profile-section">
+            <h2>Theme</h2>
+            <p class="profile-muted">
+                Pick the colors of Puzzle Lab. Your choice is saved on your
+                account and on this device.
+            </p>
+            <div class="theme-grid" id="themeGrid"></div>
+        </section>
+
+        <section class="profile-section">
             <h2>My Badges</h2>
             <div class="badge-list" id="badges">
                 <span class="profile-muted">Loading badges...</span>
@@ -271,6 +308,15 @@
 <script type="module">
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import {
+    THEMES,
+    COSMETICS,
+    applyTheme,
+    currentTheme,
+    frameClass,
+    backgroundClass,
+    itemById
+} from "./cosmetics.js";
 
 const supabase = createClient(
     "https://jwdenjjlazpkxtqrkopx.supabase.co",
@@ -304,6 +350,23 @@ function displayAvatar(url, username) {
     }
 }
 
+// Older databases have no display name or cosmetic columns yet.
+async function loadProfileRow() {
+    const full = await supabase
+        .from("profiles")
+        .select("username,display_name,bio,avatar_url,frame_id,background_id,theme_id")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (!full.error) return full;
+
+    return supabase
+        .from("profiles")
+        .select("username,bio,avatar_url")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+}
+
 async function loadProfile() {
     try {
         const { data: authData, error: authError } =
@@ -316,6 +379,10 @@ async function loadProfile() {
 
         currentUser = authData.user;
 
+        const balancePromise = supabase
+            .rpc("get_my_balance")
+            .then(result => (result.error ? supabase.rpc("get_my_points") : result));
+
         const [
             profileResult,
             pointsResult,
@@ -323,12 +390,9 @@ async function loadProfile() {
             roleResult,
             badgesResult
         ] = await Promise.all([
-            supabase.from("profiles")
-                .select("username,bio,avatar_url")
-                .eq("id", currentUser.id)
-                .maybeSingle(),
+            loadProfileRow(),
 
-            supabase.rpc("get_my_points"),
+            balancePromise,
 
             supabase.from("puzzle_completions")
                 .select("*", { count: "exact", head: true })
@@ -357,10 +421,21 @@ async function loadProfile() {
         }
 
         const username = profile.username || "Player";
+        const displayName = (profile.display_name || "").trim();
         originalUsername = username;
 
-        $("username").textContent = username;
+        $("username").textContent = displayName || username;
+        $("handle").textContent = "@" + username;
+        $("displayNameInput").value = displayName;
         $("usernameInput").value = username;
+
+        applyCosmetics(profile);
+
+        if (profile.theme_id) {
+            applyTheme(profile.theme_id);
+        }
+        renderThemes(profile.theme_id || currentTheme());
+        await loadOwnedCosmetics(profile);
         $("bioInput").value = profile.bio || "";
         $("bioDisplay").textContent = profile.bio || "No bio yet.";
         $("bioCount").textContent = (profile.bio || "").length;
@@ -419,6 +494,154 @@ async function loadProfile() {
         $("profileStatus").textContent =
             "Couldn't load your profile: " + error.message;
     }
+}
+
+function applyCosmetics(profile) {
+    const header = $("profileHeader");
+    const avatar = $("avatar");
+
+    ["grid", "stars", "aurora"].forEach(key => {
+        header.classList.remove("cos-bg-" + key);
+    });
+
+    ["gold", "neon", "fire"].forEach(key => {
+        avatar.classList.remove("cos-frame-" + key);
+    });
+
+    if (profile.background_id) {
+        header.classList.add(backgroundClass(profile.background_id));
+    }
+
+    if (profile.frame_id) {
+        avatar.classList.add(frameClass(profile.frame_id));
+    }
+}
+
+function renderThemes(active) {
+    const grid = $("themeGrid");
+    grid.replaceChildren();
+
+    THEMES.forEach(theme => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className =
+            "theme-option" + (theme.id === active ? " selected" : "");
+        button.setAttribute("aria-pressed", String(theme.id === active));
+
+        const dot = document.createElement("span");
+        dot.className = "theme-dot";
+        dot.style.background = theme.dot;
+
+        const label = document.createElement("span");
+        label.textContent = theme.name;
+
+        button.append(dot, label);
+        button.addEventListener("click", () => chooseTheme(theme.id));
+        grid.appendChild(button);
+    });
+}
+
+async function chooseTheme(id) {
+    applyTheme(id);
+    renderThemes(id);
+
+    if (!currentUser) return;
+
+    const { error } = await supabase
+        .from("profiles")
+        .update({ theme_id: id })
+        .eq("id", currentUser.id);
+
+    if (error) {
+        showEditStatus(
+            "The theme is saved on this device only: " + error.message,
+            true
+        );
+    }
+}
+
+async function loadOwnedCosmetics(profile) {
+    const list = $("cosmeticsList");
+    const statusEl = $("cosmeticsStatus");
+    list.replaceChildren();
+
+    const { data, error } = await supabase
+        .from("cosmetic_purchases")
+        .select("item_id");
+
+    if (error) {
+        statusEl.textContent =
+            "Could not load your cosmetics: " + error.message;
+        return;
+    }
+
+    const owned = (data || [])
+        .map(row => itemById(row.item_id))
+        .filter(Boolean);
+
+    if (!owned.length) {
+        statusEl.textContent = "You do not own any cosmetics yet.";
+        return;
+    }
+
+    statusEl.textContent = "";
+
+    owned.forEach(item => {
+        const equipped =
+            item.type === "frame"
+                ? profile.frame_id === item.id
+                : profile.background_id === item.id;
+
+        const box = document.createElement("div");
+        box.className = "cos-owned-item";
+
+        const name = document.createElement("span");
+        name.className = "cos-name";
+        name.textContent = item.name;
+
+        const kind = document.createElement("span");
+        kind.className = "profile-muted";
+        kind.textContent =
+            item.type === "frame" ? "Profile frame" : "Profile background";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "profile-button";
+        button.style.marginTop = "0";
+        button.textContent = equipped ? "Remove" : "Equip";
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+
+            const { data: result, error: equipError } = await supabase.rpc(
+                "equip_cosmetic",
+                {
+                    p_slot: item.type,
+                    p_item_id: equipped ? null : item.id
+                }
+            );
+
+            if (equipError || result !== "ok") {
+                statusEl.textContent = equipError
+                    ? equipError.message
+                    : "Could not change this item.";
+                button.disabled = false;
+                return;
+            }
+
+            if (item.type === "frame") {
+                profile.frame_id = equipped ? null : item.id;
+            } else {
+                profile.background_id = equipped ? null : item.id;
+            }
+
+            applyCosmetics(profile);
+            await loadOwnedCosmetics(profile);
+        });
+
+        box.append(name, kind, button);
+        list.appendChild(box);
+    });
 }
 
 // Live bio character counter
@@ -534,6 +757,15 @@ $("saveProfile").addEventListener("click", async () => {
 
     const username = $("usernameInput").value.trim().toLowerCase();
     const bio = $("bioInput").value.trim();
+    const displayName = $("displayNameInput").value.trim();
+
+    if (displayName && !/^[A-Za-z0-9 _.-]{2,24}$/.test(displayName)) {
+        showEditStatus(
+            "Display name must be 2–24 characters and use letters, numbers, spaces, dots, dashes or underscores.",
+            true
+        );
+        return;
+    }
 
     if (!/^[a-z0-9_]{3,20}$/.test(username)) {
         showEditStatus(
@@ -569,7 +801,8 @@ $("saveProfile").addEventListener("click", async () => {
             .from("profiles")
             .update({
                 username,
-                bio
+                bio,
+                display_name: displayName || null
             })
             .eq("id", currentUser.id);
 
@@ -582,7 +815,8 @@ $("saveProfile").addEventListener("click", async () => {
 
         originalUsername = username;
 
-        $("username").textContent = username;
+        $("username").textContent = displayName || username;
+        $("handle").textContent = "@" + username;
         $("bioDisplay").textContent = bio || "No bio yet.";
 
         // Refresh the default avatar letter if no picture exists.

@@ -131,19 +131,28 @@ async function updateAccount() {
   });
 
   const [profileResult, solvedResult] = await Promise.all([
-    supabase.from("profiles").select("username").eq("id", currentUser.id).maybeSingle(),
+    supabase.from("profiles").select("username,display_name").eq("id", currentUser.id).maybeSingle(),
     supabase.from("puzzle_completions").select("*", { count: "exact", head: true }).eq("user_id", currentUser.id)
   ]);
   if (profileResult.error) console.error("Profile error:", profileResult.error.message);
   if (solvedResult.error) console.error("Puzzle count error:", solvedResult.error.message);
+  const displayName =
+    (profileResult.data?.display_name || "").trim() ||
+    profileResult.data?.username ||
+    currentUser.user_metadata?.username ||
+    "player";
   document.querySelectorAll("[data-username]").forEach(el => {
-    el.textContent = profileResult.data?.username || currentUser.user_metadata?.username || "player";
+    el.textContent = displayName;
   });
   document.querySelectorAll("[data-solved]").forEach(el => {
     el.textContent = solvedResult.count ?? 0;
   });
 
-  const { data: points, error } = await supabase.rpc("get_my_points");
+  let { data: points, error } = await supabase.rpc("get_my_balance");
+
+  if (error) {
+    ({ data: points, error } = await supabase.rpc("get_my_points"));
+  }
 
   if (error) {
     console.error("Points error:", error.message);

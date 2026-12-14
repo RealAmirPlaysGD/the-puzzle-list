@@ -7,6 +7,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>Shop — Puzzle Lab</title>
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -128,11 +129,23 @@
 
   </section>
 
+  <div class="page-heading" style="margin-top:44px">
+    <div class="eyebrow">COSMETICS</div>
+    <h1>Style your profile.</h1>
+    <p>Buy profile frames and backgrounds with your points. Then put them on in My profile.</p>
+  </div>
+
+  <section data-cosmetics-shop>
+    <p class="cos-status" data-cosmetics-status>Loading cosmetics...</p>
+    <div class="cos-grid" data-cosmetics-grid></div>
+  </section>
+
   <footer>PUZZLE LAB · Shop</footer>
 
 </main>
 </div>
 <script type="module" src="script.js"></script>
+<script type="module" src="cosmetics.js"></script>
 <script src="invite.js"></script>
 </body>
 </html>

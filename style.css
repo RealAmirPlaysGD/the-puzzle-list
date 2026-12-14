@@ -668,3 +668,248 @@ footer {
 @media (max-width: 760px) {
   .stat-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Themes ---------- */
+
+[data-theme="violet"] {
+  --bg: #120a24;
+  --panel: #1a1030;
+  --panel2: #231542;
+  --border: #3a2a5c;
+  --purple: #b17bff;
+  --purple2: #d0b4ff;
+  --text: #f7f1ff;
+  --muted: #a79cc0;
+}
+
+[data-theme="sunset"] {
+  --bg: #170d10;
+  --panel: #21121b;
+  --panel2: #2a1723;
+  --border: #4a2233;
+  --purple: #ff7a59;
+  --purple2: #ffb199;
+  --text: #fff3ef;
+  --muted: #c09a9c;
+}
+
+[data-theme="forest"] {
+  --bg: #08130f;
+  --panel: #0f1f19;
+  --panel2: #15291f;
+  --border: #1f3d33;
+  --purple: #45d19a;
+  --purple2: #96ecc8;
+  --text: #effbf5;
+  --muted: #92b3a6;
+}
+
+[data-theme="ocean"] {
+  --bg: #071018;
+  --panel: #0c1a26;
+  --panel2: #112334;
+  --border: #1c3548;
+  --purple: #48b3ff;
+  --purple2: #9bd6ff;
+  --text: #eef8ff;
+  --muted: #8fa9bd;
+}
+
+html:not([data-theme="dark"]) .sidebar {
+  background: color-mix(in srgb, var(--bg) 75%, var(--panel));
+}
+
+html:not([data-theme="dark"]) .brand-icon {
+  color: var(--bg);
+}
+
+.theme-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.theme-option {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-option.selected {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--purple) 40%, transparent);
+}
+
+.theme-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ---------- Cosmetics ---------- */
+
+.cos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.cos-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cos-card h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.cos-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  flex: 1;
+}
+
+.cos-price {
+  color: #ffd97a;
+  font-weight: 700;
+}
+
+.cos-preview {
+  height: 90px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: #191927;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cos-preview-face {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--purple);
+  color: #0b0b12;
+  font-size: 22px;
+}
+
+/* Profile backgrounds */
+.cos-bg-grid {
+  background-color: #12121d;
+  background-image:
+    linear-gradient(rgba(146, 120, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(146, 120, 255, 0.2) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.cos-bg-stars {
+  background-color: #0b0b18;
+  background-image:
+    radial-gradient(circle at 20% 30%, #ffffff 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 60%, #ffffff 1px, transparent 1.6px),
+    radial-gradient(circle at 45% 85%, #ffffff 1px, transparent 1.6px);
+  background-size: 60px 60px, 90px 90px, 45px 45px;
+}
+
+.cos-bg-aurora {
+  background-color: #0b0b18;
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(109, 228, 224, 0.55), transparent 60%),
+    linear-gradient(120deg, rgba(101, 230, 165, 0.4), rgba(146, 120, 255, 0.55));
+}
+
+.profile-header.cos-bg-grid,
+.profile-header.cos-bg-stars,
+.profile-header.cos-bg-aurora,
+.player-card.cos-bg-grid,
+.player-card.cos-bg-stars,
+.player-card.cos-bg-aurora {
+  background-color: #12121d !important;
+}
+
+.profile-header.cos-bg-grid,
+.player-card.cos-bg-grid {
+  background-image:
+    linear-gradient(rgba(146, 120, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(146, 120, 255, 0.2) 1px, transparent 1px) !important;
+  background-size: 18px 18px !important;
+}
+
+.profile-header.cos-bg-stars,
+.player-card.cos-bg-stars {
+  background-image:
+    radial-gradient(circle at 20% 30%, #ffffff 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 60%, #ffffff 1px, transparent 1.6px),
+    radial-gradient(circle at 45% 85%, #ffffff 1px, transparent 1.6px) !important;
+  background-size: 60px 60px, 90px 90px, 45px 45px !important;
+}
+
+.profile-header.cos-bg-aurora,
+.player-card.cos-bg-aurora {
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(109, 228, 224, 0.55), transparent 60%),
+    linear-gradient(120deg, rgba(101, 230, 165, 0.4), rgba(146, 120, 255, 0.55)) !important;
+}
+
+/* Profile frames */
+.cos-frame-gold {
+  box-shadow: 0 0 0 3px #ffd97a, 0 0 18px rgba(255, 217, 122, 0.5);
+}
+
+.cos-frame-neon {
+  box-shadow: 0 0 0 3px #6de4e0, 0 0 22px rgba(109, 228, 224, 0.7);
+}
+
+.cos-frame-fire {
+  box-shadow: 0 0 0 3px #ff7a59, 0 0 22px rgba(255, 122, 89, 0.7);
+}
+
+/* Display names */
+.profile-handle {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.cos-owned-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cos-owned-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel2);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 170px;
+}
+
+.cos-owned-item .cos-name {
+  font-weight: 700;
+}
+
+.cos-status {
+  color: var(--purple2);
+  margin: 12px 0;
+}
