@@ -317,6 +317,7 @@ import {
     backgroundClass,
     itemById
 } from "./cosmetics.js";
+import { loadMyRoles, applyRoleUI } from "./roles.js";
 
 const supabase = createClient(
     "https://jwdenjjlazpkxtqrkopx.supabase.co",
@@ -398,10 +399,10 @@ async function loadProfile() {
                 .select("*", { count: "exact", head: true })
                 .eq("user_id", currentUser.id),
 
-            supabase.from("user_roles")
-                .select("role")
-                .eq("user_id", currentUser.id)
-                .maybeSingle(),
+            loadMyRoles(supabase).catch(error => {
+                console.error("Role error:", error.message);
+                return { roles: [] };
+            }),
 
             supabase.from("user_badges")
                 .select("badge_id")
@@ -411,7 +412,6 @@ async function loadProfile() {
         if (profileResult.error) throw profileResult.error;
         if (pointsResult.error) throw pointsResult.error;
         if (solvedResult.error) throw solvedResult.error;
-        if (roleResult.error) throw roleResult.error;
         if (badgesResult.error) throw badgesResult.error;
 
         const profile = profileResult.data;
@@ -445,8 +445,8 @@ async function loadProfile() {
         $("email").textContent =
             currentUser.email || "No email available";
 
-        $("role").textContent =
-            "Role: " + (roleResult.data?.role || "player").toUpperCase();
+        const roleInfo = applyRoleUI(roleResult?.roles || []);
+        $("role").textContent = "Role: " + roleInfo.role.toUpperCase();
 
         $("points").textContent = pointsResult.data ?? 0;
         $("solved").textContent = solvedResult.count ?? 0;

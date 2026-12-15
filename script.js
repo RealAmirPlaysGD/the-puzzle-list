@@ -1,5 +1,6 @@
 
 import { supabase } from "./supabase.js";
+import { loadMyRoles, applyRoleUI } from "./roles.js";
 
 let currentUser = null;
 let currentPuzzle = null;
@@ -122,6 +123,7 @@ async function updateAccount() {
     document.querySelectorAll("[data-username]").forEach(el => {
       el.textContent = "player";
     });
+    applyRoleUI([]);
 
     return;
   }
@@ -130,10 +132,16 @@ async function updateAccount() {
     el.classList.remove("hidden");
   });
 
-  const [profileResult, solvedResult] = await Promise.all([
+  const [profileResult, solvedResult, roleResult] = await Promise.all([
     supabase.from("profiles").select("username,display_name").eq("id", currentUser.id).maybeSingle(),
-    supabase.from("puzzle_completions").select("*", { count: "exact", head: true }).eq("user_id", currentUser.id)
+    supabase.from("puzzle_completions").select("*", { count: "exact", head: true }).eq("user_id", currentUser.id),
+    loadMyRoles(supabase).catch(error => {
+      console.error("Role error:", error.message);
+      return { roles: [] };
+    })
   ]);
+
+  applyRoleUI(roleResult?.roles || []);
   if (profileResult.error) console.error("Profile error:", profileResult.error.message);
   if (solvedResult.error) console.error("Puzzle count error:", solvedResult.error.message);
   const displayName =
